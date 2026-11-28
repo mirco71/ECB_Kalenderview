@@ -36,6 +36,22 @@ function localDateTime(dateStr, timeStr) {
   return new Date(y, m - 1, d, h, min, 0, 0);
 }
 
+/**
+ * Formats a Date as ISO 8601 in local wall time with the local UTC offset,
+ * e.g. "2026-12-05T19:30:00+01:00". Unambiguous as an instant (unlike a bare
+ * local time) and still readable as the Berlin calendar day (unlike UTC "Z").
+ */
+function toOffsetIsoString(date) {
+  const pad = n => String(n).padStart(2, '0');
+  const offset = -date.getTimezoneOffset();
+  const sign = offset >= 0 ? '+' : '-';
+  const abs = Math.abs(offset);
+  return (
+    `${toLocalDateString(date)}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}` +
+    `${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`
+  );
+}
+
 /** Hard cap on generated events, so a typo in the end date cannot flood the DB. */
 const MAX_SERIES_EVENTS = 200;
 
@@ -71,6 +87,7 @@ module.exports = {
   toLocalDateString,
   toLocalTimeString,
   localDateTime,
+  toOffsetIsoString,
   generateSeriesDates,
   MAX_SERIES_EVENTS,
 };

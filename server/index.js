@@ -130,6 +130,7 @@ const authLimiter = rateLimit({
 // API routes
 app.use('/api/auth', authLimiter, require('./routes/auth'));
 app.use('/api/events', require('./routes/events'));
+app.use('/api/spiele', require('./routes/spiele'));
 app.use('/api/categories', require('./routes/categories'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/stats', require('./routes/stats'));

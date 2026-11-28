@@ -35,11 +35,45 @@ seine Kategorie hinein oder aus ihr heraus verschieben.
 | GET | `/api/events/:id` | Einzelner Termin. Ein Termin aus einer Kategorie mit `login_required = 1` liefert ohne Anmeldung `404` |
 | GET | `/api/categories` | Alle Kategorien, sortiert nach `sort_order`; ohne Anmeldung ohne die mit `login_required = 1` |
 | GET | `/api/config` | `{ calendarName, startHour, endHour }` |
+| GET | `/api/spiele?team=Senioren&von=ISO&bis=ISO` | Heimspiele eines Teams, siehe [Spielplan für den Einlass](#spielplan-für-den-einlass) |
 
 Diese drei Endpunkte laufen über `optionalAuth` (`server/middleware/auth.js`):
 kommt ein gültiges Token mit, wird es ausgewertet, andernfalls antworten sie wie
 für einen anonymen Abrufer — **nie** mit 401. Ein ungültiges oder abgelaufenes
 Token wird wie „nicht angemeldet" behandelt.
+
+### Spielplan für den Einlass
+
+`GET /api/spiele?team=Senioren&von=ISO&bis=ISO` — öffentlich, schreibgeschützt,
+ohne Anmeldung (kein `optionalAuth`). Abnehmer ist der Scanner-Server am Einlass:
+Dauer- und Spielerkarten gelten nur an Tagen mit Seniorenspiel.
+
+- **Spiel** = Termin aus Hallenplanung (`external_uid` gesetzt), **Heimspiel** =
+  `in_hall = 1`. Ganztägige Termine fallen weg (kein Spielbeginn).
+- **Team** über `titleBelongsToTeam()` / `teamsFromTitle()` aus `server/teams.js` —
+  dieselbe Zuordnung wie Feeds und Abrechnung.
+- Kategorien mit `login_required = 1` kommen **nie** heraus.
+- Zeitraum: Spiele mit **Beginn** in `[von, bis)`.
+- Validierung (`400 { error }`): `team` muss ein bekanntes Team sein
+  (Groß-/Kleinschreibung egal), `von`/`bis` Pflicht und ISO 8601, `bis > von`,
+  höchstens 92 Tage.
+
+Response (`Cache-Control: max-age=300`):
+
+```json
+{
+  "team": "Senioren",
+  "von": "2026-11-30T23:00:00.000Z",
+  "bis": "2026-12-14T23:00:00.000Z",
+  "spiele": [
+    { "beginn": "2026-12-05T19:30:00+01:00", "ende": "2026-12-05T22:00:00+01:00", "titel": "Senioren - EG Ratingen" }
+  ]
+}
+```
+
+`beginn`/`ende` stehen in Berliner Wandzeit **mit Offset** (`+01:00` / `+02:00`):
+eindeutig als Zeitpunkt und zugleich als Berliner Kalendertag lesbar. `team` ist
+das kanonische Kürzel, `von`/`bis` die normalisierten Grenzen in UTC.
 
 ## Authenticated (JWT, `requireAuth`)
 
