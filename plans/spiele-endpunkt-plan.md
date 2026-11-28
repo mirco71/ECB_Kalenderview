@@ -22,6 +22,9 @@ aus dem Titel soll nur an einer Stelle leben: `teamsFromTitle()` in `server/team
 - Antwort: `{ team, von, bis, spiele: [{ beginn, ende, titel }] }`, nach Beginn sortiert.
   `beginn`/`ende` als ISO 8601 mit Berliner Offset, z. B. `2026-11-28T19:30:00+01:00`
   — eindeutig als Zeitpunkt und zugleich als Berliner Wandzeit lesbar.
+- Kein eigenes `Cache-Control`: Es gilt `no-store` aus der /api-Middleware
+  (Security-Fixes Oktober 2026, F5). Der Scanner ruft serverseitig ab und hält den
+  letzten Stand selbst vor, ein HTTP-Cache bringt ihm nichts.
 - Trainingsausfall (`bewerteTrainings`) betrifft nur Trainings, nicht Spiele —
   hier nicht anzuwenden.
 

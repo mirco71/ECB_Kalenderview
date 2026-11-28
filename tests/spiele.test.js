@@ -26,7 +26,7 @@ function get(urlPath) {
         res.on('end', () => {
           let json = null;
           try { json = JSON.parse(data); } catch { /* kein JSON */ }
-          resolve({ status: res.statusCode, body: json });
+          resolve({ status: res.statusCode, headers: res.headers, body: json });
         });
       }
     );
@@ -104,6 +104,11 @@ describe('GET /api/spiele', () => {
       { beginn: '2026-12-05T19:30:00+01:00', ende: '2026-12-05T22:00:00+01:00', titel: 'Senioren - EG Ratingen' },
       { beginn: '2026-12-12T19:30:00+01:00', ende: '2026-12-12T22:00:00+01:00', titel: 'Senioren Heimspiel gegen Neuss' },
     ]);
+  });
+
+  it('folgt der /api-Regel no-store', async () => {
+    const res = await get(url({ team: 'Senioren', von: VON, bis: BIS }));
+    expect(res.headers['cache-control']).toBe('no-store');
   });
 
   it('gibt die Zeiten als eindeutige Zeitpunkte mit Berliner Offset aus', async () => {

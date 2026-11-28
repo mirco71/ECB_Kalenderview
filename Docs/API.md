@@ -37,7 +37,7 @@ seine Kategorie hinein oder aus ihr heraus verschieben.
 | GET | `/api/config` | `{ calendarName, startHour, endHour }` |
 | GET | `/api/spiele?team=Senioren&von=ISO&bis=ISO` | Heimspiele eines Teams, siehe [Spielplan für den Einlass](#spielplan-für-den-einlass) |
 
-Diese drei Endpunkte laufen über `optionalAuth` (`server/middleware/auth.js`):
+`/api/events`, `/api/events/:id` und `/api/categories` laufen über `optionalAuth` (`server/middleware/auth.js`):
 kommt ein gültiges Token mit, wird es ausgewertet, andernfalls antworten sie wie
 für einen anonymen Abrufer — **nie** mit 401. Ein ungültiges oder abgelaufenes
 Token wird wie „nicht angemeldet" behandelt.
@@ -58,7 +58,7 @@ Dauer- und Spielerkarten gelten nur an Tagen mit Seniorenspiel.
   (Groß-/Kleinschreibung egal), `von`/`bis` Pflicht und ISO 8601, `bis > von`,
   höchstens 92 Tage.
 
-Response (`Cache-Control: max-age=300`):
+Response (`Cache-Control: no-store` wie alle `/api`-Antworten):
 
 ```json
 {

@@ -77,7 +77,8 @@ router.get(
         titel: row.title,
       }));
 
-    res.set('Cache-Control', 'max-age=300');
+    // Kein eigenes Cache-Control: Die /api-Middleware in index.js setzt
+    // no-store für alle API-Antworten, das gilt auch hier.
     res.json({ team, von, bis, spiele });
   }
 );
