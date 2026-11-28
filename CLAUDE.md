@@ -58,9 +58,9 @@ npm run seed    # Ersten Admin-User anlegen (admin/admin123 per Default)
   nicht gespeichert. Jede neue Stelle, die Termine für Halle, Feeds oder Abrechnung
   liest, muss `bewerteTrainings()` anwenden — sonst taucht ein entfallenes Training
   dort wieder auf. Heute: `GET /api/events`, `loadSeries`, beide Feed-Routen, `stats.js`.
-- **Nicht-öffentliche Termine haben zwei Austrittspfade**: `/api/events` (inkl. `/:id`)
-  und die iCalendar-Feeds. Wer an der Sichtbarkeit arbeitet, muss `login_required`
-  in beiden filtern — `server/routes/feeds.js` hat keine Anmeldung und ist der
+- **Nicht-öffentliche Termine haben drei Austrittspfade**: `/api/events` (inkl. `/:id`),
+  `/api/spiele` und die iCalendar-Feeds. Wer an der Sichtbarkeit arbeitet, muss
+  `login_required` in allen filtern — `server/routes/feeds.js` hat keine Anmeldung und ist der
   leichter zu übersehende Pfad.
 - **Änderungsprotokoll**: Jede schreibende Route ruft nach erfolgreicher Änderung
   `logAudit()` aus `server/audit.js` auf (Muster: `events.js`). Passwörter, Hashes
